@@ -354,3 +354,544 @@ button {
   }
 
 }
+
+
+/* =========================================
+   WAREHOUSE MAP
+========================================= */
+
+.warehouse-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.warehouse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.warehouse-header h1 {
+  margin: 10px 0;
+  font-size: 28px;
+}
+
+.warehouse-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.refresh-button {
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  color: #334155;
+  font-weight: 600;
+}
+
+.refresh-button:hover {
+  background: #f1f5f9;
+}
+
+.warehouse-error {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+
+/* Statistics */
+
+.warehouse-statistics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.warehouse-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+}
+
+.warehouse-stat-card span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.warehouse-stat-card strong {
+  font-size: 28px;
+  color: #202735;
+}
+
+.occupied-stat strong {
+  color: #dc2626;
+}
+
+.free-stat strong {
+  color: #15803d;
+}
+
+
+/* Main map layout */
+
+.warehouse-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 20px;
+}
+
+.warehouse-map-card,
+.location-details-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+}
+
+.map-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.map-card-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.map-card-heading p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.live-indicator {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+
+/* Grid */
+
+.warehouse-grid-wrapper {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.grid-column-labels,
+.warehouse-grid-row {
+  display: grid;
+  grid-template-columns: 24px repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.grid-column-labels {
+  margin-bottom: 8px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.warehouse-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.warehouse-grid-row {
+  align-items: stretch;
+}
+
+.grid-row-label {
+  display: grid;
+  place-items: center;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+
+/* Individual location tiles */
+
+.location-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 7px 3px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.location-tile:hover {
+  transform: translateY(-2px);
+}
+
+.location-tile:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.location-tile.free {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.location-tile.occupied {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.location-tile.transfer {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #60a5fa;
+}
+
+.location-tile.selected {
+  border: 3px solid #1d4ed8;
+  box-shadow: 0 0 0 2px white;
+}
+
+.location-tile.unavailable {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.location-code {
+  font-size: 17px;
+}
+
+.location-state {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.location-pallet {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+}
+
+.location-extra {
+  font-size: 8px;
+  font-weight: 700;
+}
+
+
+/* Legend */
+
+.warehouse-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.warehouse-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.legend-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.legend-indicator.free {
+  background: #16a34a;
+}
+
+.legend-indicator.occupied {
+  background: #dc2626;
+}
+
+.legend-indicator.transfer {
+  background: #2563eb;
+}
+
+
+/* Refresh information */
+
+.map-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+
+/* Location details */
+
+.location-details-card {
+  min-height: 300px;
+}
+
+.location-empty-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 250px;
+}
+
+.location-empty-state h3 {
+  margin: 0 0 10px;
+}
+
+.location-empty-state p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.details-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.details-heading h3 {
+  margin: 8px 0 0;
+  font-size: 25px;
+}
+
+.state-badge {
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.state-badge.free {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.state-badge.occupied {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.state-badge.transfer {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.pallet-information,
+.details-message {
+  padding-top: 20px;
+}
+
+.pallet-information h4,
+.details-message h4 {
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+
+.detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-field span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.detail-field strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.details-message p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.warehouse-loading {
+  display: grid;
+  min-height: 300px;
+  place-items: center;
+  color: #64748b;
+}
+
+
+/* Responsive adjustments */
+
+@media (max-width: 1000px) {
+
+  .warehouse-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .location-details-card {
+    min-height: auto;
+  }
+
+  .location-empty-state {
+    min-height: 120px;
+  }
+
+  .warehouse-grid-wrapper {
+    max-width: 100%;
+  }
+
+}
+
+@media (max-width: 700px) {
+
+  .warehouse-header {
+    align-items: flex-start;
+  }
+
+  .warehouse-header h1 {
+    font-size: 23px;
+  }
+
+  .warehouse-header p {
+    max-width: 250px;
+    line-height: 1.5;
+  }
+
+  .warehouse-statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .warehouse-stat-card {
+    padding: 13px;
+  }
+
+  .warehouse-stat-card strong {
+    font-size: 23px;
+  }
+
+  .warehouse-map-card,
+  .location-details-card {
+    padding: 13px;
+  }
+
+  .warehouse-grid {
+    gap: 5px;
+  }
+
+  .grid-column-labels,
+  .warehouse-grid-row {
+    grid-template-columns: 18px repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .location-tile {
+    min-height: 65px;
+    gap: 3px;
+    padding: 4px 1px;
+    border-radius: 6px;
+  }
+
+  .location-code {
+    font-size: 14px;
+  }
+
+  .location-state {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+
+  .location-pallet {
+    font-size: 7px;
+  }
+
+  .location-extra {
+    font-size: 6px;
+  }
+
+  .warehouse-legend {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .map-footer {
+    flex-direction: column;
+  }
+
+  .refresh-button {
+    padding: 9px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .grid-column-labels,
+  .warehouse-grid-row {
+    gap: 3px;
+  }
+
+  .location-tile {
+    min-height: 58px;
+  }
+
+  .location-state {
+    font-size: 7px;
+  }
+
+}
+

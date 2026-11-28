@@ -11,6 +11,8 @@ import PlaceholderPage from "./pages/PlaceholderPage";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
 
+import WarehousePage from "./pages/WarehousePage";
+
 
 export default function App() {
 
@@ -46,12 +48,7 @@ export default function App() {
 
         <Route
           path="warehouse"
-          element={
-            <PlaceholderPage
-              title="Warehouse Map"
-              description="Inspect warehouse locations and pallet placement."
-            />
-          }
+          element={<WarehousePage />}
         />
 
 
