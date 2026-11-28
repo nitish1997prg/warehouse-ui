@@ -11,6 +11,14 @@ import type {
   WarehouseLocation,
 } from "../types/warehouse";
 
+import { useAuth } from "../auth/AuthContext";
+
+import LoadPalletDialog from "../components/LoadPalletDialog";
+
+import UnloadPalletDialog from "../components/UnloadPalletDialog";
+
+import type { Pallet } from "../types/warehouse";
+
 
 const COLUMNS = ["A", "B", "C", "D", "E"];
 
@@ -64,6 +72,16 @@ export default function WarehousePage() {
   >(null);
 
   const [refreshVersion, setRefreshVersion] = useState(0);
+
+  const { user } = useAuth();
+
+  const [showLoadDialog, setShowLoadDialog] = useState(false);
+
+  const [showUnloadDialog, setShowUnloadDialog] = useState(false);
+
+  const canOperateStock =
+    user?.role === "ADMIN" ||
+    user?.role === "TECHNICIAN";
 
 
   // Create a lookup map for quick location access.
@@ -216,6 +234,27 @@ export default function WarehousePage() {
   function handleRefresh() {
 
     setRefreshVersion(previous => previous + 1);
+  }
+
+  function handleLoadSuccess(pallet: Pallet) {
+
+    setShowLoadDialog(false);
+
+    // Select the destination location.
+    setSelectedCode(pallet.location_code);
+
+    // Immediately refresh the map.
+    handleRefresh();
+  }
+
+
+  function handleUnloadSuccess() {
+
+      setShowUnloadDialog(false);
+
+      // Keep the currently selected location.
+      // Its state will change to FREE after refreshing.
+      handleRefresh();
   }
 
 
@@ -397,7 +436,24 @@ export default function WarehousePage() {
               <strong>{formatDate(pallet.updated_at)}</strong>
             </div>
 
+            {/* Unload button: Admin and Technician only */}
+            {canOperateStock && (
+              <div className="location-operation-actions">
+
+                <button
+                  type="button"
+                  className="danger-button"
+                  onClick={() => setShowUnloadDialog(true)}
+                >
+                  Unload pallet
+                </button>
+
+              </div>
+            )}
+
           </div>
+
+          
 
         ) : (
 
@@ -454,13 +510,32 @@ export default function WarehousePage() {
         </div>
 
 
-        <button
-          type="button"
-          className="refresh-button"
-          onClick={handleRefresh}
-        >
-          Refresh map
-        </button>
+        <div className="warehouse-header-actions">
+
+          {/* Only Admin and Technician can load pallets */}
+          {canOperateStock && (
+
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => setShowLoadDialog(true)}
+            >
+              + Load pallet
+            </button>
+
+          )}
+
+
+          {/* All roles can refresh the map */}
+          <button
+            type="button"
+            className="refresh-button"
+            onClick={handleRefresh}
+          >
+            Refresh map
+          </button>
+
+        </div>
 
       </div>
 
@@ -641,6 +716,44 @@ export default function WarehousePage() {
         </aside>
 
       </div>
+
+      {/* Load dialog */}
+
+      {showLoadDialog && canOperateStock && (
+
+        <LoadPalletDialog
+          locations={locations}
+
+          initialDestination={
+            selectedLocation?.state === "FREE"
+              ? selectedLocation.code
+              : undefined
+          }
+
+          onClose={() => setShowLoadDialog(false)}
+
+          onSuccess={handleLoadSuccess}
+        />
+
+      )}
+
+
+      {/* Unload dialog */}
+
+      {showUnloadDialog &&
+      canOperateStock &&
+      selectedLocation &&
+      selectedLocation.pallet && (
+
+        <UnloadPalletDialog
+          location={selectedLocation}
+
+          onClose={() => setShowUnloadDialog(false)}
+
+          onSuccess={handleUnloadSuccess}
+        />
+
+      )}
 
     </section>
 
