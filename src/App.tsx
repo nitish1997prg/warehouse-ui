@@ -12,6 +12,7 @@ import ProtectedRoute from "./auth/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
 
 import WarehousePage from "./pages/WarehousePage";
+import DashboardPage from "./pages/DashboardPage";
 
 
 export default function App() {
@@ -66,18 +67,15 @@ export default function App() {
         {/* Admin and Auditor */}
 
         <Route
-          path="dashboard"
-          element={
-            <ProtectedRoute
-              allowedRoles={["ADMIN", "AUDITOR"]}
-            >
-              <PlaceholderPage
-                title="Auditor Dashboard"
-                description="Inspect occupancy statistics and historical warehouse data."
-              />
-            </ProtectedRoute>
-          }
-        />
+            path="dashboard"
+            element={
+              <ProtectedRoute
+                allowedRoles={["ADMIN", "AUDITOR"]}
+              >
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
 
 
         {/* Admin only */}
