@@ -30,7 +30,8 @@ The application has three user roles:
 - Django REST Framework
 - Django REST Framework SimpleJWT for authentication
 - SQLite for local development and evaluation
-- A relational database for persistent application data
+- PostgreSQL (Neon) for hosted production data
+- Gunicorn as the production WSGI server
 
 The frontend communicates with the backend through REST APIs. The API base URL is configurable through environment variables, allowing the same frontend code to run against different backend environments.
 
@@ -63,6 +64,20 @@ The Django REST Framework application is responsible for:
 - Shuttle information.
 - Dashboard statistics and historical occupancy.
 - Data validation and persistence.
+
+### Deployment architecture
+
+The application is deployed using three separate services:
+
+- **Vercel:** Hosts the React + TypeScript frontend as a static application.
+- **Render:** Hosts the Django REST Framework API, served using Gunicorn.
+- **Neon:** Provides the managed PostgreSQL database for persistent production data.
+
+The frontend communicates with the backend over HTTPS. The backend connects to PostgreSQL using the `DATABASE_URL` environment variable.
+
+Local development and evaluation use SQLite through `SQLITE_PATH`, while production uses Neon PostgreSQL.
+
+The database is hosted independently of the Render application filesystem, ensuring that application data persists across service restarts and deployments.
 
 Authorization and validation are enforced by the backend. Frontend visibility restrictions are not treated as a security boundary.
 
@@ -217,7 +232,9 @@ Important safeguards include:
 
 The database includes uniqueness and check constraints for important warehouse invariants. Load and unload operations use database transactions, and persistence conflicts are handled and returned as API errors.
 
-SQLite is used locally. Database locking behaviour can differ between SQLite and databases that support row-level locking, so concurrent operation guarantees depend partly on the deployed database engine.
+Local development and evaluation use SQLite, while the hosted application uses PostgreSQL through Neon.
+
+Database locking behaviour differs between SQLite and PostgreSQL. In particular, SQLite does not provide the same row-level locking guarantees as PostgreSQL. The hosted environment therefore uses PostgreSQL for production warehouse operations and transactional data updates.
 
 ## 8. Dashboard and Historical Occupancy
 
@@ -282,6 +299,20 @@ The tests exercise the running frontend and backend rather than relying on isola
 
 Additional verification included backend migrations, Django system checks, evaluator-style startup configuration, direct API authorization checks, and manual load/unload workflow testing.
 
+### Production verification
+
+A production smoke test was performed against the deployed Vercel frontend, Render API and Neon PostgreSQL database.
+
+The verification included:
+
+- Successful authentication for Admin, Auditor and Technician accounts.
+- A complete pallet loading and unloading workflow.
+- Verification of warehouse occupancy and dashboard updates.
+- Verification that unloaded pallets were removed from active stock while their records were retained.
+- Restarting the Render service and confirming that warehouse data remained available from the hosted database.
+
+The production smoke test completed successfully.
+
 ## 11. Design Trade-offs and Limitations
 
 The following decisions were made to keep the implementation focused on the assessment requirements:
@@ -290,7 +321,7 @@ The following decisions were made to keep the implementation focused on the asse
 2. **Polling:** Periodic REST requests were chosen instead of WebSockets because the required update frequency is modest.
 3. **JWT session storage:** Tokens are held in browser session storage for this assessment implementation. This is a practical client-side approach, but it is not equivalent to a hardened production authentication design using secure, HttpOnly cookies.
 4. **Historical data:** The dashboard uses reproducible sample history and daily snapshots rather than a full warehouse event-sourcing system.
-5. **Database:** SQLite is used for local evaluation. A persistent hosted relational database is required for deployment; the local SQLite file should not be used as durable storage on an ephemeral hosting filesystem.
+5. **Database:** SQLite is used for local development and evaluation, while Neon PostgreSQL is used for hosted production data. Render's application filesystem is ephemeral, so persistent warehouse data is stored in the separately managed PostgreSQL database.
 6. **Shuttle:** Shuttle data is read-only and database-backed; physical hardware integration is deferred.
 
 The implementation prioritizes the required warehouse workflows, role enforcement, data integrity, reproducible setup, and end-to-end verification over unnecessary infrastructure or simulation.
