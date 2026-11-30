@@ -2054,4 +2054,136 @@ button {
 
 }
 
+/* =========================================
+   USER ACTION FEEDBACK DIALOG
+========================================= */
+
+.feedback-dialog {
+  width: 100%;
+  max-width: 420px;
+
+  padding: 30px 26px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  background: white;
+
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+
+  text-align: center;
+
+  animation: feedback-dialog-appear 0.18s ease-out;
+}
+
+
+@keyframes feedback-dialog-appear {
+
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+}
+
+
+.feedback-dialog-icon {
+  display: grid;
+  place-items: center;
+
+  width: 58px;
+  height: 58px;
+
+  margin: 0 auto 18px;
+
+  border-radius: 50%;
+
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.feedback-dialog-icon.confirm {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.feedback-dialog-icon.success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.feedback-dialog-icon.error {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+
+.feedback-dialog h2 {
+  margin: 0 0 12px;
+
+  color: #1e293b;
+
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+
+.feedback-dialog > p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+
+.feedback-dialog-actions {
+  display: flex;
+  justify-content: center;
+
+  gap: 10px;
+
+  margin-top: 26px;
+}
+
+
+.feedback-dialog-actions button {
+  min-width: 110px;
+  min-height: 40px;
+}
+
+
+@media (max-width: 480px) {
+
+  .feedback-dialog {
+    padding: 25px 19px;
+  }
+
+  .feedback-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .feedback-dialog-actions button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .feedback-dialog {
+    animation: none;
+  }
+
+}
+
 

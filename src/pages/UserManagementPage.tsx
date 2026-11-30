@@ -12,6 +12,8 @@ import type {
   CreateUserRequest,
 } from "../types/management";
 
+import UserActionDialog from "../components/UserActionDialog";
+
 
 type AssignableRole = "AUDITOR" | "TECHNICIAN";
 
@@ -26,6 +28,29 @@ const initialCreateForm = {
   password: "",
   role: "TECHNICIAN" as AssignableRole,
 };
+
+type UserAction = {
+  kind: "deactivate" | "reactivate";
+  user: ManagedUser;
+};
+
+type ActionDialogState =
+  | {
+      type: "confirm";
+      action: UserAction;
+    }
+  | {
+      type: "success";
+      title: string;
+      message: string;
+    }
+  | {
+      type: "error";
+      title: string;
+      message: string;
+      action: UserAction;
+    }
+  | null;
 
 
 export default function UserManagementPage() {
@@ -54,6 +79,12 @@ export default function UserManagementPage() {
   const [newPassword, setNewPassword] = useState("");
 
   const [resetting, setResetting] = useState(false);
+
+  const [actionDialog, setActionDialog] =
+    useState<ActionDialogState>(null);
+
+  const [actionBusy, setActionBusy] =
+    useState(false);
 
 
   // Fetch users whenever the page is refreshed or
@@ -281,79 +312,111 @@ export default function UserManagementPage() {
   }
 
 
-  // Deactivate an account.
-  async function handleDeactivate(user: ManagedUser) {
+  function handleDeactivate(user: ManagedUser) {
 
-    const confirmed = window.confirm(
-      `Are you sure you want to deactivate ${user.username}?`
-    );
+    setActionDialog({
+      type: "confirm",
 
-    if (!confirmed) {
-      return;
-    }
-
-    setError("");
-    setSuccess("");
-
-    try {
-
-      await apiRequest(
-        `/api/users/${user.id}/`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      showSuccess(
-        `Access deactivated for ${user.username}.`
-      );
-
-      refreshUsers();
-
-    } catch (err) {
-
-      showError(
-        err instanceof Error
-          ? err.message
-          : "Unable to deactivate user."
-      );
-
-    }
+      action: {
+        kind: "deactivate",
+        user,
+      },
+    });
 
   }
 
 
-  // Reactivate an inactive account.
-  async function handleReactivate(user: ManagedUser) {
+  function handleReactivate(user: ManagedUser) {
+
+    setActionDialog({
+      type: "confirm",
+
+      action: {
+        kind: "reactivate",
+        user,
+      },
+    });
+
+  }
+
+  async function executeUserAction(action: UserAction) {
+
+    setActionBusy(true);
 
     setError("");
     setSuccess("");
 
+    const isDeactivation = action.kind === "deactivate";
+
+    const username = action.user.username;
+
     try {
 
-      await apiRequest(
-        `/api/users/${user.id}/`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({
-            is_active: true,
-          }),
-        }
-      );
+      if (isDeactivation) {
 
-      showSuccess(
-        `${user.username} has been reactivated.`
-      );
+        // DELETE performs soft deactivation in Django.
+        await apiRequest(
+          `/api/users/${action.user.id}/`,
+          {
+            method: "DELETE",
+          }
+        );
 
+      } else {
+
+        // PATCH reactivates the account.
+        await apiRequest(
+          `/api/users/${action.user.id}/`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              is_active: true,
+            }),
+          }
+        );
+
+      }
+
+
+      // Refresh the user table.
       refreshUsers();
+
+
+      // Display a success dialog.
+      setActionDialog({
+        type: "success",
+
+        title: isDeactivation
+          ? "User deactivated successfully"
+          : "User reactivated successfully",
+
+        message: isDeactivation
+          ? `${username} can no longer sign in. The account record has been preserved.`
+          : `${username} has been reactivated and can sign in again.`,
+      });
+
 
     } catch (err) {
 
-      showError(
-        err instanceof Error
+      // Display an error dialog with a retry option.
+      setActionDialog({
+        type: "error",
+
+        title: isDeactivation
+          ? "Unable to deactivate user"
+          : "Unable to reactivate user",
+
+        message: err instanceof Error
           ? err.message
-          : "Unable to reactivate user."
-      );
+          : "Something went wrong. Please try again.",
+
+        // Preserve the original action for retry.
+        action,
+      });
+
+    } finally {
+
+      setActionBusy(false);
 
     }
 
@@ -930,6 +993,84 @@ export default function UserManagementPage() {
         </div>
 
       )}
+
+
+    {/* User deactivation/reactivation confirmation */}
+
+    {actionDialog?.type === "confirm" && (
+
+      <UserActionDialog
+        type="confirm"
+
+        title={
+          actionDialog.action.kind === "deactivate"
+            ? "Deactivate this user?"
+            : "Reactivate this user?"
+        }
+
+        message={
+          actionDialog.action.kind === "deactivate"
+            ? `Are you sure you want to deactivate ${actionDialog.action.user.username}? They will no longer be able to sign in.`
+            : `Are you sure you want to reactivate ${actionDialog.action.user.username}? Their account access will be restored.`
+        }
+
+        confirmLabel={
+          actionDialog.action.kind === "deactivate"
+            ? "Deactivate user"
+            : "Reactivate user"
+        }
+
+        busy={actionBusy}
+
+        onConfirm={() =>
+          void executeUserAction(actionDialog.action)
+        }
+
+        onCancel={() => setActionDialog(null)}
+      />
+
+    )}
+
+
+    {/* Successful operation */}
+
+    {actionDialog?.type === "success" && (
+
+      <UserActionDialog
+        type="success"
+
+        title={actionDialog.title}
+
+        message={actionDialog.message}
+
+        onClose={() => setActionDialog(null)}
+      />
+
+    )}
+
+
+    {/* Failed operation */}
+
+    {actionDialog?.type === "error" && (
+
+      <UserActionDialog
+        type="error"
+
+        title={actionDialog.title}
+
+        message={actionDialog.message}
+
+        busy={actionBusy}
+
+        onRetry={() =>
+          void executeUserAction(actionDialog.action)
+        }
+
+        onCancel={() => setActionDialog(null)}
+      />
+
+    )}
+
 
     </section>
 
