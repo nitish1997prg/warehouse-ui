@@ -6,13 +6,14 @@ import {
 } from "react-router";
 
 import LoginPage from "./pages/LoginPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
 
 import ProtectedRoute from "./auth/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
 
 import WarehousePage from "./pages/WarehousePage";
 import DashboardPage from "./pages/DashboardPage";
+import ShuttlePage from "./pages/ShuttlePage";
+import UserManagementPage from "./pages/UserManagementPage";
 
 
 export default function App() {
@@ -55,12 +56,7 @@ export default function App() {
 
         <Route
           path="shuttle"
-          element={
-            <PlaceholderPage
-              title="Shuttle Status"
-              description="View shuttle identification, status and battery information."
-            />
-          }
+          element={<ShuttlePage />}
         />
 
 
@@ -86,10 +82,7 @@ export default function App() {
             <ProtectedRoute
               allowedRoles={["ADMIN"]}
             >
-              <PlaceholderPage
-                title="User Management"
-                description="Create users, assign roles and manage account access."
-              />
+              <UserManagementPage />
             </ProtectedRoute>
           }
         />
