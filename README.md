@@ -216,7 +216,7 @@ The frontend API URL can be configured using `VITE_API_BASE_URL`, `REACT_APP_API
 
 | Variable | Purpose |
 |---|---|
-| `SECRET_KEY` | Django secret key |
+| `DJANGO_SECRET_KEY` | Django secret key |
 | `DEBUG` | Enables or disables Django debug mode |
 | `SQLITE_PATH` | Local SQLite database file path |
 | `DATABASE_URL` | Hosted PostgreSQL connection URL |
